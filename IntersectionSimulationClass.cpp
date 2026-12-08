@@ -300,11 +300,11 @@ bool IntersectionSimulationClass::handleNextEvent(
                 << convertToLower(travelDir) << "-" 
                 << convertToLower(oppositeTravelDir) 
                 << " " << lightColor << "!" << endl;
-      std::cout << "  " << travelDir << "-bound queue length before advancing: "
-                << carQueuePtr->getNumElems() << endl;
-      std::cout << "  " << oppositeTravelDir 
-                << "-bound queue length before advancing: "
-                << oppositeCarQueuePtr->getNumElems() << endl; 
+      
+      // Print current lengths before advancement
+      printQueueLengthBeforeAdvance(travelDir, carQueuePtr->getNumElems());
+      printQueueLengthBeforeAdvance(oppositeTravelDir, 
+                                    oppositeCarQueuePtr->getNumElems());
 
       // Advance cars in direction and get number of cars travelled
       int numCarsTravelled = advanceCarsInDirection(
@@ -321,30 +321,24 @@ bool IntersectionSimulationClass::handleNextEvent(
       // Print out a message if queue is empty on yellow light
       if(lightColor == YELLOW_COLOR && carQueuePtr->getNumElems() == 0)
       {
-        cout << "  No cars in "
-            << convertToLower(travelDir) << "-bound queue waiting to advance!"
-            << endl;
+        printOnEmptyYellow(travelDir);
       }
       if(lightColor == YELLOW_COLOR && oppositeCarQueuePtr->getNumElems() == 0)
       {
-        cout << "  No cars in "
-             << convertToLower(oppositeTravelDir) 
-             << "-bound queue waiting to advance!"
-             << endl;
+        printOnEmptyYellow(oppositeTravelDir);
       }
 
-      std::cout << "  At time " << currentTime << ", " << numCarsTravelled
-                << " " << convertToLower(travelDir) << "-bound cars advanced on "
-                << lightColor << ", remaining queue length: " 
-                << carQueuePtr->getNumElems() << endl;
+      // Print cars travelled in each direction at the end
+      printCarsTravelledAfterEvent(travelDir, 
+                                   numCarsTravelled, 
+                                   lightColor, 
+                                   carQueuePtr->getNumElems());    
+      printCarsTravelledAfterEvent(oppositeTravelDir, 
+                                   numCarsTravelledOpposite, 
+                                   lightColor, 
+                                   oppositeCarQueuePtr->getNumElems());
 
-      std::cout << "  At time " << currentTime << ", " 
-                << numCarsTravelledOpposite
-                << " " << convertToLower(oppositeTravelDir) 
-                << "-bound cars advanced on "
-                << lightColor << ", remaining queue length: " 
-                << oppositeCarQueuePtr->getNumElems() << endl;
-      
+      // Change current light and schedule next light change
       setNewLight(eventTypeId);
       scheduleLightChange();
     }
@@ -546,22 +540,22 @@ bool IntersectionSimulationClass::checkIfNextCarAdvances(
   }
   else
   {
-  bool isAdvancing = getUniform(MIN_DECISION_VALUE,MAX_DECISION_VALUE) 
-                                 <= percentCarsAdvanceOnYellow;
-  // Light is yellow and driver decides to go
-  if(isAdvancing)
-  {
-    cout << "  Next car will advance "
-         << convertToLower(travelDir) << "-bound on " << YELLOW_COLOR << endl;
-  }
-  // Light is yellow and driver decides to not go
-  else
-  {
-    cout << "  Next car will NOT advance "
-         << convertToLower(travelDir) << "-bound on " << YELLOW_COLOR << endl;
-  }
+    bool isAdvancing = getUniform(MIN_DECISION_VALUE,MAX_DECISION_VALUE) 
+                                  <= percentCarsAdvanceOnYellow;
+    // Light is yellow and driver decides to go
+    if(isAdvancing)
+    {
+      cout << "  Next car will advance "
+          << convertToLower(travelDir) << "-bound on " << YELLOW_COLOR << endl;
+    }
+    // Light is yellow and driver decides to not go
+    else
+    {
+      cout << "  Next car will NOT advance "
+          << convertToLower(travelDir) << "-bound on " << YELLOW_COLOR << endl;
+    }
 
-  return isAdvancing;
+    return isAdvancing;
   }
 }
 
@@ -604,4 +598,36 @@ void IntersectionSimulationClass::setNewLight(const int& eventTypeId)
   {
     currentLight = LIGHT_YELLOW_NS;
   }
+}
+
+void IntersectionSimulationClass::printQueueLengthBeforeAdvance(
+                                      const string& travelDir,
+                                      const int& queueLength
+                                    ) const
+{
+  std::cout << "  " << travelDir << "-bound queue length before advancing: "
+            << queueLength << endl;
+}
+
+void IntersectionSimulationClass::printOnEmptyYellow(
+                                    const string& travelDir
+                                  ) const
+{
+  cout << "  No cars in "
+       << convertToLower(travelDir) << "-bound queue waiting to advance!"
+       << endl;
+}
+
+void IntersectionSimulationClass::printCarsTravelledAfterEvent(
+                                    const string& travelDir,
+                                    const int& numCarsTravelled,
+                                    const string& lightColor,
+                                    const int& queueLength
+                                  )
+{
+  std::cout << "  At time " << currentTime << ", " << numCarsTravelled
+            << " " << convertToLower(travelDir) 
+            << "-bound cars advanced on "
+            << lightColor << ", remaining queue length: " 
+            << queueLength << endl;
 }

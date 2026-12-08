@@ -143,6 +143,20 @@ private:
   // and updates the current light state of the simulation
   void setNewLight(const int &eventTypeId);
 
+  // Helper function which prints queue length before advancing cars in 
+  // direction
+  void printQueueLengthBeforeAdvance(const string& travelDir,
+                                     const int& queueLength) const;
+
+  // Private helper which prints out a message if queue is empty on yellow light
+  void printOnEmptyYellow(const string& travelDir) const;
+
+  // Private helper which prints the number of cars that advanced in a direction
+  // during the light change event
+  void printCarsTravelledAfterEvent(const string& travelDir,
+                                    const int& numCarsTravelled,
+                                    const string& lightColor,
+                                    const int& queueLength);
 public:
   // Explicit default ctor - sets the state of the sim to be NOT yet
   // setup properly.
