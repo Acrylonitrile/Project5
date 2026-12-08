@@ -318,6 +318,21 @@ bool IntersectionSimulationClass::handleNextEvent(
                                         lightColor, maxCarsTravelling
                                       );
 
+      // Print out a message if queue is empty on yellow light
+      if(lightColor == YELLOW_COLOR && carQueuePtr->getNumElems() == 0)
+      {
+        cout << "  No cars in "
+            << convertToLower(travelDir) << "-bound queue waiting to advance!"
+            << endl;
+      }
+      if(lightColor == YELLOW_COLOR && oppositeCarQueuePtr->getNumElems() == 0)
+      {
+        cout << "  No cars in "
+             << convertToLower(oppositeTravelDir) 
+             << "-bound queue waiting to advance!"
+             << endl;
+      }
+
       std::cout << "  At time " << currentTime << ", " << numCarsTravelled
                 << " " << convertToLower(travelDir) << "-bound cars advanced on "
                 << lightColor << ", remaining queue length: " 
@@ -499,13 +514,7 @@ int IntersectionSimulationClass::advanceCarsInDirection(
                                 )
 {
   int numCarsTravelled = 0;        
-  // Check for empty queue
-  if(carQueue.getNumElems() == 0)
-  {
-    cout << "  No cars in " 
-          << convertToLower(travelDir) << "-bound queue waiting to advance!"
-          << endl;
-  }
+
   // Keep advancing until queue is empty, or driver decided not to go during,
   // or we have advanced the maximum number of cars
   while(numCarsTravelled < maxCarsTravelling &&
@@ -531,18 +540,29 @@ bool IntersectionSimulationClass::checkIfNextCarAdvances(
                                           )
 {
 
-  bool isAdvancing = (lightColor == GREEN_COLOR) || 
-                      getUniform(MIN_DECISION_VALUE,MAX_DECISION_VALUE) 
+  if(lightColor == GREEN_COLOR)
+  {
+    return true;
+  }
+  else
+  {
+  bool isAdvancing = getUniform(MIN_DECISION_VALUE,MAX_DECISION_VALUE) 
                                  <= percentCarsAdvanceOnYellow;
-
+  // Light is yellow and driver decides to go
+  if(isAdvancing)
+  {
+    cout << "  Next car will advance "
+         << convertToLower(travelDir) << "-bound on " << YELLOW_COLOR << endl;
+  }
   // Light is yellow and driver decides to not go
-  if(!isAdvancing)
+  else
   {
     cout << "  Next car will NOT advance "
          << convertToLower(travelDir) << "-bound on " << YELLOW_COLOR << endl;
   }
 
   return isAdvancing;
+  }
 }
 
 void IntersectionSimulationClass::updateTotalAdvanced(const string& travelDir,
