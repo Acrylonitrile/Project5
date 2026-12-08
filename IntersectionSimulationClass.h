@@ -131,7 +131,7 @@ private:
 
   // Checks if the next car should advance, returns false only when light
   // is yellow and the driver's random choice falls out of range, and prints 
-  // a message when that happens
+  // a message if a car chooses to advance or not during yellow light
   bool checkIfNextCarAdvances(const string &lightColor,
                               const string &travelDir);
   
